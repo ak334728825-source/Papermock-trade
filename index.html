@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="application-name" content="PaperMock Trade">
+<meta name="apple-mobile-web-app-title" content="PaperMock Trade">
+<meta name="theme-color" content="#16181c">
+<title>PaperMock Trade - NSE Paper Trading</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#0f1419;color:#e7e9ea;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{background:#16181c;padding:12px 16px;border-bottom:1px solid #2f3336;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:700;font-size:17px;color:#00ba7c}
+.wallet{background:#1e2732;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;border:1px solid #2f3336}
+.main{flex:1;position:relative;overflow:hidden}
+.page{display:none;height:100%;overflow-y:auto;padding-bottom:85px}
+.page.active{display:block}
+nav{height:60px;background:#16181c;border-top:1px solid #2f3336;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#71767b;font-size:11px;font-weight:700;cursor:pointer}
+.tab.active{color:#1d9bf0;border-top:3px solid #1d9bf0}
+.s-box{padding:10px 14px;background:#16181c;border-bottom:1px solid #2f3336;position:relative}
+.s-inp{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2f3336;background:#0f1419;color:#fff;font-size:14px}
+.s-drop{position:absolute;left:14px;right:14px;top:52px;background:#1e2732;border:1px solid #2f3336;border-radius:8px;z-index:30;display:none;max-height:220px;overflow-y:auto}
+.s-item{padding:11px 14px;border-bottom:1px solid #2f3336;display:flex;justify-content:space-between;font-size:13px;cursor:pointer}
+.row{padding:12px 16px;border-bottom:1px solid #22262a;display:flex;justify-content:space-between;align-items:center}
+.btn-c{background:#1e2732;color:#1d9bf0;border:1px solid #2f3336;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:700;text-decoration:none}
+.btn-t{background:#00ba7c;color:#fff;border:none;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:700}
+.btn-d{background:none;border:none;color:#71767b;font-size:18px;padding:2px 6px}
+.card{margin:10px 14px;background:#16181c;border:1px solid #2f3336;border-radius:10px;padding:12px}
+.sec{padding:12px 16px 4px;font-size:12px;font-weight:700;color:#8b98a5;display:flex;justify-content:space-between}
+.tag{font-size:10px;padding:2px 6px;border-radius:4px;margin-left:5px;font-weight:700}
+.tb{background:#00ba7c26;color:#00ba7c}.ts{background:#f4212e26;color:#f4212e}.tp{background:#1d9bf026;color:#1d9bf0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:flex-end;z-index:50}
+.sheet{width:100%;background:#16181c;border-radius:18px 18px 0 0;padding:16px;border-top:1px solid #2f3336}
+.ptabs{display:flex;gap:8px;margin:10px 0}
+.pbtn{flex:1;padding:8px;border-radius:7px;border:1px solid #2f3336;background:#0f1419;color:#8b98a5;font-size:12px;font-weight:700}
+.pbtn.act{border-color:#1d9bf0;color:#1d9bf0;background:#1d9bf018}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
+.inp{width:100%;background:#0f1419;border:1px solid #2f3336;color:#fff;padding:8px 10px;border-radius:7px;font-size:14px;margin-top:4px}
+.up{color:#00ba7c}.dn{color:#f4212e}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📈 PaperMock Trade</div>
+  <div class="wallet">₹<span id="bal">10,00,000</span></div>
+</header>
+<div class="main" id="touchArea">
+  <div class="page active" id="p0">
+    <div class="s-box">
+      <input type="text" id="sInp" class="s-inp" placeholder="🔍 Search Stock (RELIANCE, TCS, SBIN...)" onkeyup="doSearch()">
+      <div id="sDrop" class="s-drop"></div>
+    </div>
+    <div class="sec"><span>MY WATCHLIST</span><span>Swipe Left →</span></div>
+    <div id="wlBox"></div>
+  </div>
+  <div class="page" id="p1">
+    <div class="sec"><span>POSITIONS (<span id="pCnt">0</span>)</span><span>Margin: ₹<span id="mUsed">0</span></span></div>
+    <div id="posBox"></div>
+  </div>
+  <div class="page" id="p2">
+    <div class="sec"><span>CLOSED TRADES</span><span id="hCnt">0 Trades</span></div>
+    <div id="histBox"></div>
+  </div>
+  <div class="page" id="p3">
+    <div class="card" style="text-align:center;padding:16px">
+      <div id="rankTag" style="display:inline-block;background:#f1c40f22;color:#f1c40f;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;margin-bottom:6px">🌱 Beginner Trader</div>
+      <div style="font-size:11px;color:#8b98a5">REALISED NET P&L</div>
+      <div id="netPnl" style="font-size:26px;font-weight:700;margin:5px 0">₹0.00</div>
+      <div style="font-size:12px;color:#8b98a5">Win Rate: <b id="winRate" style="color:#fff">0%</b> | Trades: <b id="totTr" style="color:#fff">0</b></div>
+      <button onclick="shareCard()" style="margin-top:12px;width:100%;padding:10px;background:#1d9bf0;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px">📤 Share My Trading Report</button>
+    </div>
+    <div class="g2" style="margin:0 14px">
+      <div class="card" style="margin:0"><div style="font-size:11px;color:#8b98a5">Best Profit</div><b id="bestTr" class="up" style="font-size:16px">₹0</b></div>
+      <div class="card" style="margin:0"><div style="font-size:11px;color:#8b98a5">Worst Loss</div><b id="worstTr" class="dn" style="font-size:16px">₹0</b></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:13px;color:#1d9bf0;margin-bottom:6px">🧮 Position Size Calculator</div>
+      <div class="g3">
+        <div><label style="font-size:10px;color:#8b98a5">Capital (₹)</label><input type="number" id="cCap" class="inp" value="100000" oninput="calcSize()"></div>
+        <div><label style="font-size:10px;color:#8b98a5">Risk (%)</label><input type="number" id="cRisk" class="inp" value="1" step="0.5" oninput="calcSize()"></div>
+        <div><label style="font-size:10px;color:#8b98a5">SL Points (₹)</label><input type="number" id="cSl" class="inp" value="10" oninput="calcSize()"></div>
+      </div>
+      <div id="cOut" style="font-size:12px;color:#00ba7c;margin-top:6px;font-weight:700">Max Qty: 100 Shares (Max Loss: ₹1,000)</div>
+    </div>
+    <div style="padding:6px 14px"><button onclick="resetAll()" style="width:100%;padding:11px;background:#202327;color:#f4212e;border:1px solid #2f3336;border-radius:8px;font-weight:700;font-size:12px">↻ Reset Account (₹10,00,000)</button></div>
+  </div>
+</div>
+<nav>
+  <div class="tab active" id="t0" onclick="showPage(0)">🔖<br>Watchlist</div>
+  <div class="tab" id="t1" onclick="showPage(1)">💼<br>Positions</div>
+  <div class="tab" id="t2" onclick="showPage(2)">📜<br>History</div>
+  <div class="tab" id="t3" onclick="showPage(3)">📊<br>Performance</div>
+</nav>
+<div class="modal" id="ordModal" onclick="this.style.display='none'">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 id="mSym">RELIANCE</h3>
+      <a id="mChart" class="btn-c" href="#" target="_blank">TradingView Chart ↗</a>
+    </div>
+    <div class="ptabs">
+      <button class="pbtn act" id="bMIS" onclick="setProd('MIS')">Intraday (MIS 5x)</button>
+      <button class="pbtn" id="bCNC" onclick="setProd('CNC')">Delivery (CNC 1x)</button>
+    </div>
+    <div class="g2">
+      <div><label style="font-size:11px;color:#8b98a5">Price (₹)</label><input type="number" id="mPrice" class="inp" oninput="updOrd()"></div>
+      <div><label style="font-size:11px;color:#8b98a5">Quantity</label><input type="number" id="mQty" class="inp" value="10" oninput="updOrd()"></div>
+    </div>
+    <div class="g2">
+      <div><label style="font-size:11px;color:#8b98a5">Stop-Loss (₹)</label><input type="number" id="mSL" class="inp" placeholder="Optional" oninput="updOrd()"></div>
+      <div><label style="font-size:11px;color:#8b98a5">Target (₹)</label><input type="number" id="mTGT" class="inp" placeholder="Optional" oninput="updOrd()"></div>
+    </div>
+    <input type="text" id="mNote" class="inp" placeholder="📝 Trade Note (e.g. Breakout)" style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#8b98a5;margin-bottom:12px">
+      <span>Margin: <b id="mReq" style="color:#fff">₹0</b></span>
+      <span>R:R Ratio: <b id="mRR" style="color:#f1c40f">-</b></span>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button onclick="execTrade('BUY')" style="flex:1;padding:12px;background:#00ba7c;color:#fff;border:none;border-radius:8px;font-weight:700">BUY</button>
+      <button onclick="execTrade('SELL')" style="flex:1;padding:12px;background:#f4212e;color:#fff;border:none;border-radius:8px;font-weight:700">SELL</button>
+    </div>
+  </div>
+</div>
+<script>
+var db=[{s:"RELIANCE",n:"Reliance Industries",p:1228},{s:"TCS",n:"Tata Consultancy",p:2475},{s:"HDFCBANK",n:"HDFC Bank",p:1680},{s:"ICICIBANK",n:"ICICI Bank",p:1290},{s:"SBIN",n:"State Bank of India",p:815},{s:"INFY",n:"Infosys Ltd",p:1860},{s:"ITC",n:"ITC Ltd",p:472},{s:"TATAMOTORS",n:"Tata Motors",p:785},{s:"TATASTEEL",n:"Tata Steel",p:152},{s:"ZOMATO",n:"Zomato Ltd",p:268},{s:"HAL",n:"Hindustan Aeronautics",p:4180},{s:"BEL",n:"Bharat Electronics",p:294},{s:"ADANIENT",n:"Adani Enterprises",p:2410},{s:"IRCTC",n:"IRCTC Ltd",p:810},{s:"SUZLON",n:"Suzlon Energy",p:64},{s:"PNB",n:"Punjab National Bank",p:104},{s:"NIFTY",n:"Nifty 50 Index",p:23750},{s:"BANKNIFTY",n:"Bank Nifty Index",p:51200}];
+var st={bal:1e6,wl:["RELIANCE","TCS","SBIN","TATASTEEL","ZOMATO","NIFTY"],pos:[],hist:[]};
+try{var sv=localStorage.getItem("pt_nse_1");if(sv)st=JSON.parse(sv)}catch(e){}
+var curP=0,selSym="RELIANCE",curProd="MIS",tx=0;
+function save(){try{localStorage.setItem("pt_nse_1",JSON.stringify(st))}catch(e){}}
+function showPage(n){if(n<0)n=0;if(n>3)n=3;curP=n;for(var i=0;i<4;i++){document.getElementById("p"+i).className=i===n?"page active":"page";document.getElementById("t"+i).className=i===n?"tab active":"tab"}}
+document.getElementById("touchArea").addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+document.getElementById("touchArea").addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx;if(dx<-55)showPage(curP+1);if(dx>55)showPage(curP-1)},{passive:true});
+function doSearch(){var q=document.getElementById("sInp").value.trim().toUpperCase(),b=document.getElementById("sDrop");if(!q){b.style.display="none";return}var o="";for(var i=0;i<db.length;i++)if(db[i].s.indexOf(q)>-1||db[i].n.toUpperCase().indexOf(q)>-1)o+='<div class="s-item" onclick="addWl(\''+db[i].s+'\','+db[i].p+')"><b>'+db[i].s+'</b><span style="color:#1d9bf0">+ Add (₹'+db[i].p+')</span></div>';o+='<div class="s-item" onclick="addWl(\''+q+'\',100)"><b>+ Add Custom: '+q+'</b><span style="color:#00ba7c">NSE</span></div>';b.innerHTML=o;b.style.display="block"}
+function addWl(s,p){if(st.wl.indexOf(s)===-1)st.wl.unshift(s);document.getElementById("sInp").value="";document.getElementById("sDrop").style.display="none";save();draw();openOrd(s,p)}
+function delWl(s){st.wl=st.wl.filter(function(x){return x!==s});save();draw()}
+function setProd(p){curProd=p;document.getElementById("bMIS").className=p==="MIS"?"pbtn act":"pbtn";document.getElementById("bCNC").className=p==="CNC"?"pbtn act":"pbtn";updOrd()}
+function updOrd(){var p=parseFloat(document.getElementById("mPrice").value)||0,q=parseInt(document.getElementById("mQty").value)||0,sl=parseFloat(document.getElementById("mSL").value)||0,tg=parseFloat(document.getElementById("mTGT").value)||0;document.getElementById("mReq").innerText="₹"+((p*q)/(curProd==="MIS"?5:1)).toLocaleString("en-IN",{maximumFractionDigits:0});document.getElementById("mRR").innerText=(p>0&&sl>0&&tg>0&&p!==sl)?"1 : "+(Math.abs(tg-p)/Math.abs(p-sl)).toFixed(1):"-"}
+function openOrd(s,p){selSym=s;document.getElementById("mSym").innerText=s;document.getElementById("mPrice").value=p;document.getElementById("mQty").value=10;document.getElementById("mSL").value="";document.getElementById("mTGT").value="";document.getElementById("mNote").value="";document.getElementById("mChart").href="https://in.tradingview.com/chart/?symbol=NSE:"+s;setProd("MIS");document.getElementById("ordModal").style.display="flex"}
+function execTrade(side){var p=parseFloat(document.getElementById("mPrice").value),q=parseInt(document.getElementById("mQty").value);if(!p||p<=0||!q||q<=0)return alert("Enter valid price & qty");var m=+((p*q)/(curProd==="MIS"?5:1)).toFixed(2);if(m+20>st.bal)return alert("Low Balance!");st.bal=+(st.bal-m-20).toFixed(2);st.pos.unshift({id:Date.now(),s:selSym,side:side,prod:curProd,q:q,en:p,m:m,sl:document.getElementById("mSL").value||"-",tgt:document.getElementById("mTGT").value||"-",rr:document.getElementById("mRR").innerText,note:document.getElementById("mNote").value});document.getElementById("ordModal").style.display="none";save();draw();showPage(1)}
+function exitPos(id){for(var i=0;i<st.pos.length;i++)if(st.pos[i].id===id){var o=st.pos[i],ex=parseFloat(prompt(o.s+" Exit Price (₹):",o.en));if(!ex||ex<=0)return;var pnl=+((o.side==="BUY"?(ex-o.en)*o.q:(o.en-ex)*o.q)-20).toFixed(2);st.bal=+(st.bal+o.m+pnl).toFixed(2);st.hist.unshift({s:o.s,side:o.side,q:o.q,en:o.en,ex:ex,pnl:pnl,note:o.note});st.pos.splice(i,1);save();draw();return}}
+function calcSize(){var c=parseFloat(document.getElementById("cCap").value)||0,r=parseFloat(document.getElementById("cRisk").value)||0,s=parseFloat(document.getElementById("cSl").value)||0;if(c>0&&r>0&&s>0){var ml=(c*r)/100;document.getElementById("cOut").innerText="Max Qty: "+Math.floor(ml/s)+" Shares (Max Loss: ₹"+ml.toFixed(0)+")"}}
+function shareCard(){var t="📈 PaperMock Trade Report\n"+document.getElementById("rankTag").innerText+"\n💰 Net P&L: "+document.getElementById("netPnl").innerText+"\n🎯 Win Rate: "+document.getElementById("winRate").innerText+" ("+st.hist.length+" Trades)";if(navigator.share)navigator.share({text:t});else alert(t)}
+function draw(){document.getElementById("bal").innerText=st.bal.toLocaleString("en-IN");var w="";for(var i=0;i<st.wl.length;i++){var s=st.wl[i],f=db.find(function(x){return x.s===s})||{s:s,n:"NSE Stock",p:100};w+='<div class="row"><div><b>'+s+'</b><div style="font-size:11px;color:#8b98a5">'+f.n+' • ₹'+f.p+'</div></div><div style="display:flex;align-items:center;gap:6px"><a class="btn-c" href="https://in.tradingview.com/chart/?symbol=NSE:'+s+'" target="_blank">Chart ↗</a><button class="btn-t" onclick="openOrd(\''+s+'\','+f.p+')">Trade</button><button class="btn-d" onclick="delWl(\''+s+'\')">×</button></div></div>'}document.getElementById("wlBox").innerHTML=w||'<div style="text-align:center;color:#71767b;padding:30px">Watchlist empty</div>';document.getElementById("pCnt").innerText=st.pos.length;document.getElementById("mUsed").innerText=st.pos.reduce(function(a,b){return a+b.m},0).toLocaleString("en-IN",{maximumFractionDigits:0});document.getElementById("posBox").innerHTML=st.pos.length===0?'<div style="text-align:center;color:#71767b;padding:40px">No open trades yet.</div>':st.pos.map(function(p){return'<div class="card"><div style="display:flex;justify-content:space-between"><div><b>'+p.s+'</b><span class="tag '+(p.side==="BUY"?"tb":"ts")+'">'+p.side+'</span><span class="tag tp">'+p.prod+'</span></div><span>Qty: <b>'+p.q+'</b></span></div><div style="font-size:12px;color:#8b98a5;margin:6px 0;display:flex;justify-content:space-between"><span>Entry: <b style="color:#fff">₹'+p.en+'</b></span><span>R:R: <b style="color:#f1c40f">'+p.rr+'</b></span></div><div style="font-size:12px;color:#8b98a5;margin-bottom:8px;display:flex;justify-content:space-between"><span>SL: <b class="dn">'+p.sl+'</b></span><span>Target: <b class="up">'+p.tgt+'</b></span></div>'+(p.note?'<div style="font-size:11px;color:#a0aab4;background:#0f1419;padding:5px 8px;border-radius:5px;margin-bottom:8px">📝 '+p.note+'</div>':'')+'<div style="display:flex;gap:8px"><a class="btn-c" href="https://in.tradingview.com/chart/?symbol=NSE:'+p.s+'" target="_blank">Chart ↗</a><button onclick="exitPos('+p.id+')" style="flex:1;background:#f4212e;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:700">Exit Trade</button></div></div>'}).join("");document.getElementById("hCnt").innerText=st.hist.length+" Trades";document.getElementById("histBox").innerHTML=st.hist.length===0?'<div style="text-align:center;color:#71767b;padding:40px">No closed trades yet.</div>':st.hist.map(function(h){var c=h.pnl>=0?"up":"dn";return'<div class="card"><div style="display:flex;justify-content:space-between"><b>'+h.s+' ('+h.side+' • '+h.q+')</b><b class="'+c+'">'+(h.pnl>=0?'+':'')+'₹'+h.pnl+'</b></div><div style="font-size:12px;color:#8b98a5;margin-top:4px">₹'+h.en+' → ₹'+h.ex+'</div>'+(h.note?'<div style="font-size:11px;color:#a0aab4;margin-top:4px">📝 '+h.note+'</div>':'')+'</div>'}).join("");var net=0,wins=0,best=0,worst=0;for(var j=0;j<st.hist.length;j++){var v=st.hist[j].pnl;net+=v;if(v>0)wins++;if(v>best)best=v;if(v<worst)worst=v}var ne=document.getElementById("netPnl");ne.innerText=(net>=0?"+":"")+"₹"+net.toFixed(2);ne.className=net>=0?"up":"dn";document.getElementById("totTr").innerText=st.hist.length;var wr=st.hist.length?Math.round((wins/st.hist.length)*100):0;document.getElementById("winRate").innerText=wr+"%";document.getElementById("bestTr").innerText="₹"+best.toFixed(0);document.getElementById("worstTr").innerText="₹"+worst.toFixed(0);document.getElementById("rankTag").innerText=(st.hist.length>=15&&wr>=60&&net>0)?"🏆 Pro Market Master":(st.hist.length>=5&&net>0)?"📈 Disciplined Trader":"🌱 Beginner Trader"}
+function resetAll(){if(confirm("Reset ₹10,00,000?")){st={bal:1e6,wl:["RELIANCE","TCS","SBIN","TATASTEEL","ZOMATO","NIFTY"],pos:[],hist:[]};save();draw();showPage(0)}}
+draw();
+</script>
+</body>
+</html>
