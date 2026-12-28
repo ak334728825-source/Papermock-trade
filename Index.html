@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<title>PaperMock Trade</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,sans-serif}
+html,body{height:100%;background:#0d1117;color:#e6edf3;overflow:hidden;display:flex;flex-direction:column}
+.hdr,.row,.pm,.bnav{display:flex;justify-content:space-between;align-items:center}
+.hdr{padding:10px 14px;background:#161b22;border-bottom:1px solid #30363d}
+.brand{font:800 16px system-ui;color:#3fb950;display:flex;align-items:center;gap:6px}
+.mkt{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700}
+.on,.b1{background:#193b24;color:#3fb950}.off,.b2{background:#3e1c1e;color:#f85149}
+.bal{background:#1c2128;border:1px solid #30363d;padding:5px 11px;border-radius:20px;font:700 13px system-ui}
+.vp{flex:1;overflow:hidden;touch-action:pan-y}
+.sld{display:flex;width:400%;height:100%;transition:transform .25s}
+.scr{width:25%;height:100%;overflow-y:auto;padding:12px 14px 80px}
+.sw{position:sticky;top:0;background:#0d1117;padding-bottom:6px;z-index:10}
+.sinp,.fld input{width:100%;background:#161b22;border:1px solid #30363d;color:#fff;padding:10px;border-radius:9px;font-size:13.5px;outline:none}
+.drop,.crd,.bnr,.sb{background:#161b22;border:1px solid #262c36;border-radius:11px;padding:11px;margin-bottom:8px}
+.drop{margin-top:6px;padding:0;max-height:200px;overflow-y:auto}
+.si{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-bottom:1px solid #21262d}
+.sh{display:flex;justify-content:space-between;font:700 11px system-ui;color:#8b949e;margin:8px 0}
+.sym{font:700 14px system-ui;display:flex;align-items:center;gap:5px}
+.tag,.bg{font:700 9.5px system-ui;padding:2px 5px;border-radius:4px}
+.tag{background:#21262d;color:#8b949e}
+.sub{font-size:11px;color:#8b949e;margin-top:2px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltp{font:800 14px system-ui;text-align:right}.chg{font:600 11px system-ui;text-align:right;margin-top:2px}
+.up{color:#3fb950}.dn{color:#f85149}
+.br{display:flex;gap:6px;margin-top:8px}
+.btn{border:none;border-radius:7px;padding:6px 10px;font:700 11.5px system-ui;cursor:pointer}
+.bb{background:#238636;color:#fff;flex:1}.bs{background:#da3633;color:#fff;flex:1}
+.bt{background:#21262d;color:#58a6ff;border:1px solid #30363d}.bd{background:#21262d;color:#8b949e;border:1px solid #30363d}
+.pm{font-size:11px;color:#8b949e;margin-top:6px;padding-top:6px;border-top:1px solid #21262d}
+.grd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.al{background:#2b1618;border:1px solid #f85149;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px}
+.bnav{background:#161b22;border-top:1px solid #30363d;padding:5px 0 7px}
+.bitem{flex:1;display:flex;flex-direction:column;align-items:center;font:700 10.5px system-ui;color:#8b949e;cursor:pointer;position:relative}
+.bitem.act{color:#3fb950}.bico{font-size:18px}
+.bdg{position:absolute;top:-2px;right:22%;background:#238636;color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;display:none}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;z-index:50}.mbg.op{display:flex}
+.mdl{width:100%;background:#161b22;border-top:1px solid #30363d;border-radius:16px 16px 0 0;padding:16px 16px 24px}
+.fld label{display:block;font-size:11px;color:#8b949e;margin-bottom:3px}
+.emp{text-align:center;color:#8b949e;padding:34px 16px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="hdr"><div class="brand">📈 PaperMock <span id="elMkt" class="mkt off">CLOSED</span></div><div class="bal" id="elBal">₹5,00,000.00</div></div>
+<div class="vp" id="elT"><div class="sld" id="elS">
+  <div class="scr">
+    <div class="sw"><div style="display:flex;gap:6px"><input class="sinp" id="elQ" placeholder="Search companies (Reliance, TCS...)" oninput="rQ()"><button class="btn bt" id="elC" style="display:none" onclick="elQ.value='';rQ()">✕</button></div><div id="elD"></div></div>
+    <div class="sh"><span>MY WATCHLIST (<span id="elWc">6</span>)</span><span id="elFd" onclick="sync()" style="color:#58a6ff;cursor:pointer">↻ Refresh</span></div>
+    <div id="elWl"></div>
+  </div>
+  <div class="scr">
+    <div id="elAl"></div>
+    <div class="bnr"><div><div style="font-size:11px;color:#8b949e">TOTAL LIVE P&amp;L</div><div id="elPnl" style="font:800 20px system-ui">₹0.00</div></div><div style="text-align:right"><div style="font-size:11px;color:#8b949e">Invested</div><div id="elUsd" style="font:700 14px system-ui">₹0.00</div></div></div>
+    <div id="elPos"></div>
+  </div>
+  <div class="scr"><div class="sh"><span>CLOSED TRADES</span><span id="elHc">0 Trades</span></div><div id="elHst"></div></div>
+  <div class="scr">
+    <div class="crd" style="text-align:center"><div style="font-size:11px;color:#8b949e">TRADER RANK</div><div id="elRk" style="font:800 19px system-ui;color:#3fb950;margin:5px 0">🌱 Beginner Trader</div><div id="elSk" style="font-size:12px;color:#8b949e">Win Streak: 0</div></div>
+    <div class="grd">
+      <div class="sb"><div style="font-size:11px;color:#8b949e">Capital</div><div style="font:800 15px system-ui">₹5,00,000</div></div>
+      <div class="sb"><div style="font-size:11px;color:#8b949e">Cash</div><div id="elCsh" style="font:800 15px system-ui">₹5,00,000</div></div>
+      <div class="sb"><div style="font-size:11px;color:#8b949e">Realized P&amp;L</div><div id="elRl" style="font:800 15px system-ui">₹0.00</div></div>
+      <div class="sb"><div style="font-size:11px;color:#8b949e">Accuracy</div><div id="elAc" style="font:800 15px system-ui">0%</div></div>
+    </div>
+    <button class="btn bb" style="width:100%;padding:11px" onclick="shr()">📤 Copy Report</button>
+  </div>
+</div></div>
+<div class="bnav">
+  <div class="bitem act" onclick="go(0)"><span class="bico">📈</span><span>Watchlist</span></div>
+  <div class="bitem" onclick="go(1)"><span class="bico">💼</span><span class="bdg" id="elBg">0</span><span>Positions</span></div>
+  <div class="bitem" onclick="go(2)"><span class="bico">📜</span><span>History</span></div>
+  <div class="bitem" onclick="go(3)"><span class="bico">🏆</span><span>Performance</span></div>
+</div>
+<div class="mbg" id="elM" onclick="if(event.target===this)elM.classList.remove('op')">
+  <div class="mdl">
+    <div class="row" style="margin-bottom:10px"><div><b id="elMs" style="font-size:17px"></b><div id="elMl" style="font-size:12px;color:#8b949e"></div></div><button class="btn bt" onclick="elM.classList.remove('op')">✕</button></div>
+    <div class="grd">
+      <div class="fld"><label>Quantity</label><input type="number" id="elMq" value="10" min="1" oninput="uR()"></div>
+      <div class="fld"><label>Required</label><input id="elMr" readonly></div>
+      <div class="fld"><label>Stop Loss</label><input type="number" id="elSl" placeholder="Optional"></div>
+      <div class="fld"><label>Target</label><input type="number" id="elTg" placeholder="Optional"></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn bb" style="padding:11px" onclick="ord('BUY')">BUY</button><button class="btn bs" style="padding:11px" onclick="ord('SELL')">SELL</button></div>
+  </div>
+</div>
+<script>
+const raw="RELIANCE|Reliance Ind|NSE|1230.4|RELIANCE.NS,TCS|Tata Consultancy|NSE|4120.8|TCS.NS,HDFCBANK|HDFC Bank|NSE|1745.6|HDFCBANK.NS,ICICIBANK|ICICI Bank|NSE|1298.3|ICICIBANK.NS,BHARTIARTL|Bharti Airtel|NSE|1612.9|BHARTIARTL.NS,INFY|Infosys|NSE|1892.45|INFY.NS,SBIN|State Bank|NSE|834.2|SBIN.NS,ITC|ITC Ltd|NSE|478.65|ITC.NS,HINDUNILVR|HUL|NSE|2395.1|HINDUNILVR.NS,LT|Larsen & Toubro|NSE|3645|LT.NS,BAJFINANCE|Bajaj Finance|NSE|7180.5|BAJFINANCE.NS,HCLTECH|HCL Tech|NSE|1865.75|HCLTECH.NS,MARUTI|Maruti Suzuki|NSE|11420|MARUTI.NS,SUNPHARMA|Sun Pharma|NSE|1812.4|SUNPHARMA.NS,M&M|Mahindra|NSE|3045.8|M%26M.NS,KOTAKBANK|Kotak Bank|NSE|1788.9|KOTAKBANK.NS,AXISBANK|Axis Bank|NSE|1154.3|AXISBANK.NS,ULTRACEMCO|UltraTech|NSE|11290|ULTRACEMCO.NS,TITAN|Titan Co|NSE|3340.25|TITAN.NS,NTPC|NTPC Ltd|NSE|368.4|NTPC.NS,TATAMOTORS|Tata Motors|NSE|792.15|TATAMOTORS.NS,ADANIPORTS|Adani Ports|NSE|1218.6|ADANIPORTS.NS,POWERGRID|Power Grid|NSE|319.8|POWERGRID.NS,TATASTEEL|Tata Steel|NSE|152.4|TATASTEEL.NS,ASIANPAINT|Asian Paints|NSE|2465|ASIANPAINT.NS,BAJAJFINSV|Bajaj Finserv|NSE|1648.5|BAJAJFINSV.NS,NESTLEIND|Nestle India|NSE|2245.3|NESTLEIND.NS,TECHM|Tech Mahindra|NSE|1712.8|TECHM.NS,JSWSTEEL|JSW Steel|NSE|964.2|JSWSTEEL.NS,INDUSINDBK|IndusInd Bank|BSE|988.5|INDUSINDBK.NS,ZOMATO|Zomato|BSE|278.4|ETERNAL.NS,ONGC|ONGC|NSE|256.7|ONGC.NS,COALINDIA|Coal India|NSE|412.9|COALINDIA.NS,ADANIENT|Adani Ent|NSE|2415|ADANIENT.NS,BAJAJ-AUTO|Bajaj Auto|NSE|8940|BAJAJ-AUTO.NS,GRASIM|Grasim|NSE|2618.4|GRASIM.NS,HINDALCO|Hindalco|NSE|648.9|HINDALCO.NS,WIPRO|Wipro|NSE|298.6|WIPRO.NS,DRREDDY|Dr Reddy|NSE|1245.8|DRREDDY.NS,CIPLA|Cipla|NSE|1488.2|CIPLA.NS,EICHERMOT|Eicher Motors|NSE|4890|EICHERMOT.NS,APOLLOHOSP|Apollo Hosp|NSE|6985|APOLLOHOSP.NS,TRENT|Trent|NSE|6840.5|TRENT.NS,BEL|Bharat Elec|NSE|296.4|BEL.NS,BPCL|BPCL|NSE|298.1|BPCL.NS,BRITANNIA|Britannia|NSE|4895|BRITANNIA.NS,TATACONSUM|Tata Consumer|NSE|942.6|TATACONSUM.NS,HEROMOTOCO|Hero MotoCorp|NSE|4580|HEROMOTOCO.NS,SHRIRAMFIN|Shriram Fin|NSE|2965|SHRIRAMFIN.NS,SBILIFE|SBI Life|NSE|1442.3|SBILIFE.NS,HDFCLIFE|HDFC Life|NSE|638.9|HDFCLIFE.NS";
+const SD=raw.split(",").map(r=>{let a=r.split("|");return[a[0],a[1],a[2],+a[3],a[4]]});
+const SM={},P={},BP={};SD.forEach(s=>{SM[s[0]]=s;P[s[0]]=BP[s[0]]=s[3]});
+const K="pmt_v18",DEF=["RELIANCE","TCS","TATASTEEL","ZOMATO","HDFCBANK","SBIN"];
+let st;try{st=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!st||!Array.isArray(st.wl))st={cash:500000,wl:DEF,pos:[],hist:[]};
+let tab=0,sym="RELIANCE";
+const $=i=>document.getElementById(i),fmt=n=>"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}),sv=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+function mOn(){let n=new Date(),t=new Date(n.getTime()+n.getTimezoneOffset()*60000+19800000),d=t.getDay(),m=t.getHours()*60+t.getMinutes();return d>0&&d<6&&m>=555&&m<=930}
+function getP(k){let y=SM[k]&&SM[k][4];if(!y)return;fetch("https://api.allorigins.win/raw?url="+encodeURIComponent("https://query1.finance.yahoo.com/v8/finance/chart/"+y+"?interval=1m&range=1d")).then(r=>r.ok?r.json():0).then(d=>{let m=d&&d.chart&&d.chart.result&&d.chart.result[0]&&d.chart.result[0].meta;if(m&&m.regularMarketPrice){P[k]=+Number(m.regularMarketPrice).toFixed(2);if(m.previousClose||m.chartPreviousClose)BP[k]=+Number(m.previousClose||m.chartPreviousClose).toFixed(2);$("elFd").textContent=mOn()?"● Live 5s":"● Synced";draw()}}).catch(()=>{})}
+function sync(x){$("elFd").textContent="Syncing...";let u={};st.wl.forEach(a=>u[a]=1);st.pos.forEach(a=>u[a.sym]=1);if(x)u[x]=1;Object.keys(u).forEach(getP)}
+function go(i){tab=Math.max(0,Math.min(3,i));$("elS").style.transform="translateX(-"+tab*25+"%)";document.querySelectorAll(".bitem").forEach((e,x)=>e.classList.toggle("act",x===tab));draw()}
+function chrt(s){window.open("https://www.tradingview.com/chart/?symbol=NSE:"+s.replace("&","_"),"_blank")}
+function addW(s){if(!st.wl.includes(s)){st.wl.unshift(s);sv();sync(s)}rQ();rWl()}
+function delW(s){st.wl=st.wl.filter(x=>x!==s);sv();rWl()}
+function rQ(){let q=$("elQ").value.trim().toLowerCase();$("elC").style.display=q?"block":"none";if(!q){$("elD").innerHTML="";return}let m=SD.filter(s=>s[0].toLowerCase().includes(q)||s[1].toLowerCase().includes(q));$("elD").innerHTML='<div class="drop">'+(m.length?m.map(s=>`<div class="si"><div><b style="font-size:13px">${s[0]}</b> <span class="tag">${s[2]}</span><div style="font-size:11px;color:#8b949e">${s[1]} · ${fmt(P[s[0]])}</div></div><div style="display:flex;gap:5px"><button class="btn ${st.wl.includes(s[0])?'bd':'bb'}" onclick="addW('${s[0]}')">${st.wl.includes(s[0])?'Added':'+Add'}</button><button class="btn bt" onclick="opM('${s[0]}')">Trade</button></div></div>`).join(""):'<div style="padding:10px;font-size:12px;color:#8b949e">No match</div>')+'</div>'}
+function rWl(){$("elWc").textContent=st.wl.length;$("elWl").innerHTML=st.wl.length?st.wl.map(k=>{let s=SM[k];if(!s)return"";let l=P[k],d=l-BP[k],p=d/BP[k]*100,c=d>=0?"up":"dn",g=d>=0?"+":"";return`<div class="crd"><div class="row"><div><div class="sym">${k} <span class="tag">${s[2]}</span></div><div class="sub">${s[1]}</div></div><div><div class="ltp ${c}">${fmt(l)}</div><div class="chg ${c}">${g}${d.toFixed(2)} (${g}${p.toFixed(2)}%)</div></div></div><div class="br"><button class="btn bb" onclick="opM('${k}')">BUY</button><button class="btn bs" onclick="opM('${k}')">SELL</button><button class="btn bt" onclick="chrt('${k}')">📊 Chart</button><button class="btn bd" onclick="delW('${k}')">✕</button></div></div>`}).join(""):'<div class="emp">Watchlist khali hai</div>'}
+function opM(s){if(!mOn()){alert("Market Closed! Hours: Mon-Fri, 9:15 AM - 3:30 PM IST.");return}sym=s;$("elMs").textContent=s;$("elMl").textContent="Price: "+fmt(P[s]);$("elSl").value=$("elTg").value="";uR();$("elM").classList.add("op")}
+function uR(){$("elMr").value=fmt(P[sym]*Math.max(1,parseInt($("elMq").value)||1))}
+function ord(side){if(!mOn()){alert("Market Closed");$("elM").classList.remove("op");return}let q=Math.max(1,parseInt($("elMq").value)||1),l=P[sym],m=l*q;if(m>st.cash){alert("Insufficient Balance! Needed: "+fmt(m));return}st.cash-=m;st.pos.unshift({id:Date.now(),sym,side,qty:q,entry:l,m,sl:+$("elSl").value||0,tgt:+$("elTg").value||0});sv();$("elM").classList.remove("op");go(1)}
+function ex(id,rs){if(rs==="Manual"&&!mOn()){alert("Market Closed!");return}let i=st.pos.findIndex(x=>x.id===id);if(i<0)return;let p=st.pos[i],l=P[p.sym],pnl=(p.side==="BUY"?l-p.entry:p.entry-l)*p.qty;st.cash+=p.m+pnl;st.hist.unshift({sym:p.sym,side:p.side,qty:p.qty,entry:p.entry,exit:l,pnl,rs:rs||"Manual"});st.pos.splice(i,1);sv();draw()}
+function rPos(){let tp=0,tm=0;st.pos.forEach(p=>{tp+=(p.side==="BUY"?P[p.sym]-p.entry:p.entry-P[p.sym])*p.qty;tm+=p.m});$("elPnl").textContent=(tp>=0?"+":"")+fmt(tp);$("elPnl").className=tp>=0?"up":"dn";$("elUsd").textContent=fmt(tm);$("elAl").innerHTML=st.cash<500&&!st.pos.length?'<div class="al"><b style="color:#f85149">Out of Capital:</b> Balance khatam ho gaya hai.</div>':"";$("elPos").innerHTML=st.pos.length?st.pos.map(p=>{let l=P[p.sym],pnl=(p.side==="BUY"?l-p.entry:p.entry-l)*p.qty,pct=pnl/p.m*100,c=pnl>=0?"up":"dn",g=pnl>=0?"+":"";return`<div class="crd"><div class="row"><div><div class="sym">${p.sym} <span class="bg ${p.side==='BUY'?'b1':'b2'}">${p.side}</span></div><div class="sub">${p.qty} Qty · Avg ${fmt(p.entry)}</div></div><div><div class="ltp ${c}">${g}${fmt(pnl)}</div><div class="chg ${c}">${g}${pct.toFixed(2)}% · LTP ${fmt(l)}</div></div></div><div class="pm"><span>Invested: ${fmt(p.m)}</span><span>${p.sl?'SL:₹'+p.sl:''} ${p.tgt?'TGT:₹'+p.tgt:''}</span></div><div class="br"><button class="btn bs" onclick="ex(${p.id},'Manual')">Square Off</button><button class="btn bt" onclick="chrt('${p.sym}')">📊 Chart</button></div></div>`}).join(""):'<div class="emp">No active positions</div>'}
+function rHst(){$("elHc").textContent=st.hist.length+" Trades";$("elHst").innerHTML=st.hist.length?st.hist.map(x=>{let c=x.pnl>=0?"up":"dn",g=x.pnl>=0?"+":"";return`<div class="crd"><div class="row"><div><div class="sym">${x.sym} <span class="bg ${x.side==='BUY'?'b1':'b2'}">${x.side}</span></div><div class="sub">${x.qty} Qty · ${fmt(x.entry)} → ${fmt(x.exit)} (${x.rs})</div></div><div class="ltp ${c}">${g}${fmt(x.pnl)}</div></div></div>`}).join(""):'<div class="emp">No closed trades</div>'}
+function rPrf(){let r=st.hist.reduce((a,b)=>a+b.pnl,0),w=st.hist.filter(h=>h.pnl>0).length,s=0;for(let h of st.hist){if(h.pnl>0)s++;else break}$("elRl").textContent=(r>=0?"+":"")+fmt(r);$("elRl").className=r>=0?"up":"dn";$("elCsh").textContent=fmt(st.cash);$("elAc").textContent=(st.hist.length?Math.round(w/st.hist.length*100):0)+"%";$("elSk").textContent="Win Streak: "+s+" 🔥";$("elRk").textContent=r>=1e5?"👑 Market King":r>=25e3?"🚀 Pro Trader":r>0&&st.hist.length>=3?"⚡ Rising Trader":"🌱 Beginner Trader"}
+function shr(){let r=st.hist.reduce((a,b)=>a+b.pnl,0),t="PaperMock Trade | Cash: "+fmt(st.cash)+" | P&L: "+(r>=0?"+":"")+fmt(r);if(navigator.clipboard)navigator.clipboard.writeText(t);alert("Copied: "+t)}
+function draw(){let o=mOn(),mb=$("elMkt");mb.textContent=o?"LIVE 9:15–3:30":"CLOSED";mb.className="mkt "+(o?"on":"off");$("elBal").textContent=fmt(st.cash);let b=$("elBg");b.textContent=st.pos.length;b.style.display=st.pos.length?"block":"none";if(tab===0)rWl();if(tab===1)rPos();if(tab===2)rHst();if(tab===3)rPrf()}
+setInterval(()=>{if(mOn()){sync();st.pos.slice().forEach(p=>{let l=P[p.sym];if(p.side==="BUY"){if(p.sl&&l<=p.sl)ex(p.id,"SL Hit");else if(p.tgt&&l>=p.tgt)ex(p.id,"TGT Hit")}else{if(p.sl&&l>=p.sl)ex(p.id,"SL Hit");else if(p.tgt&&l<=p.tgt)ex(p.id,"TGT Hit")}});if($("elM").classList.contains("op")){$("elMl").textContent="Price: "+fmt(P[sym]);uR()}}draw()},5000);
+let sx=0;$("elT").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});$("elT").addEventListener("touchend",e=>{let d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>55)go(tab+(d<0?1:-1))},{passive:true});
+sync();draw();
+</script>
+</body>
+</html>
