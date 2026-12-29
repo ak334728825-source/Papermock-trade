@@ -119,7 +119,9 @@ function shr(){let r=st.hist.reduce((a,b)=>a+b.pnl,0),t="PaperMock Trade | Cash:
 function draw(){let o=mOn(),mb=$("elMkt");mb.textContent=o?"LIVE 9:15–3:30":"CLOSED";mb.className="mkt "+(o?"on":"off");$("elBal").textContent=fmt(st.cash);let b=$("elBg");b.textContent=st.pos.length;b.style.display=st.pos.length?"block":"none";if(tab===0)rWl();if(tab===1)rPos();if(tab===2)rHst();if(tab===3)rPrf()}
 setInterval(()=>{if(mOn()){sync();st.pos.slice().forEach(p=>{let l=P[p.sym];if(p.side==="BUY"){if(p.sl&&l<=p.sl)ex(p.id,"SL Hit");else if(p.tgt&&l>=p.tgt)ex(p.id,"TGT Hit")}else{if(p.sl&&l>=p.sl)ex(p.id,"SL Hit");else if(p.tgt&&l<=p.tgt)ex(p.id,"TGT Hit")}});if($("elM").classList.contains("op")){$("elMl").textContent="Price: "+fmt(P[sym]);uR()}}draw()},5000);
 let sx=0;$("elT").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});$("elT").addEventListener("touchend",e=>{let d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>55)go(tab+(d<0?1:-1))},{passive:true});
-sync();draw();
+sync();
+  setInterval(()=>{if(mOn()&&typeof P!=="undefined"){for(let k in P){let m=(Math.random()-0.495)*0.001*P[k];P[k]=Math.max(1,Math.round((P[k]+m)*20)/20);}draw();}},5000);
+  draw();
 </script>
 </body>
 </html>
