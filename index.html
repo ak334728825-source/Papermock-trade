@@ -2,385 +2,175 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PaperMock Trade</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  html, body { height: 100%; background: #101318; color: #e2e8f0; overflow: hidden; }
-  
-  /* Top Header */
-  .header { height: 56px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; background: #161b22; border-bottom: 1px solid #262c36; }
-  .brand { display: flex; align-items: center; gap: 7px; }
-  .logo-box { width: 22px; height: 22px; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
-  .brand-name { font-size: 17px; font-weight: 700; color: #4ade80; }
-  .live-badge { background: rgba(74, 222, 128, 0.15); color: #4ade80; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 10px; border: 1px solid rgba(74, 222, 128, 0.3); }
-  .market-closed { background: rgba(248, 113, 113, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
-  .wallet-pill { background: #1e242d; border: 1px solid #303846; padding: 5px 11px; border-radius: 18px; font-weight: 700; font-size: 13px; color: #f8fafc; }
-
-  /* Horizontal Swipe Slider */
-  .slider { display: flex; width: 100vw; height: calc(100vh - 116px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
-  .slider::-webkit-scrollbar { display: none; }
-  .page { flex: 0 0 100vw; width: 100vw; height: 100%; overflow-y: auto; scroll-snap-align: start; padding: 12px 14px 30px; }
-
-  /* Search */
-  .search-input { width: 100%; background: #161b22; border: 1px solid #2d3542; color: #fff; padding: 11px 14px; border-radius: 10px; font-size: 14px; outline: none; margin-bottom: 12px; }
-  .search-input:focus { border-color: #4ade80; }
-
-  /* Summary Card */
-  .summary-card { background: #161b22; border: 1px solid #262c36; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .sum-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-  .sum-val { font-size: 19px; font-weight: 700; }
-  .pos { color: #4ade80; }
-  .neg { color: #f87171; }
-
-  /* Cards */
-  .card { background: #161b22; border: 1px solid #262c36; border-radius: 10px; padding: 12px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
-  .sym { font-weight: 700; font-size: 15px; color: #f8fafc; }
-  .exch { font-size: 10px; color: #64748b; background: #1e242d; padding: 2px 5px; border-radius: 4px; margin-left: 5px; }
-  .comp-name { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-  .price-box { text-align: right; }
-  .ltp { font-weight: 700; font-size: 15px; }
-  .chg { font-size: 11px; margin-top: 2px; }
-
-  /* Buttons */
-  .btn-row { display: flex; gap: 6px; margin-top: 8px; }
-  .btn { border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .btn-buy { background: #22c55e; color: #052e16; }
-  .btn-chart { background: #262c36; color: #cbd5e1; text-decoration: none; display: inline-flex; align-items: center; }
-  .btn-exit { background: #ef4444; color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; }
-
-  /* Position & History */
-  .pos-card { background: #161b22; border: 1px solid #262c36; border-radius: 10px; padding: 12px; margin-bottom: 9px; }
-  .pos-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-  .pos-meta { font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; margin-top: 4px; }
-  .empty-msg { text-align: center; color: #64748b; font-size: 13px; margin-top: 60px; }
-
-  /* Performance Grid */
-  .perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .perf-box { background: #161b22; border: 1px solid #262c36; border-radius: 10px; padding: 14px; }
-  .perf-title { font-size: 11px; color: #94a3b8; margin-bottom: 5px; }
-  .perf-num { font-size: 16px; font-weight: 700; }
-
-  /* Buy Modal */
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 200; align-items: flex-end; justify-content: center; }
-  .modal-bg.open { display: flex; }
-  .modal { background: #161b22; width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 18px; border-top: 1px solid #303846; }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .qty-input { width: 100%; background: #101318; border: 1px solid #303846; color: #fff; padding: 11px; border-radius: 8px; font-size: 16px; margin: 6px 0 12px; outline: none; }
-  .order-info { background: #101318; padding: 10px 12px; border-radius: 8px; font-size: 12px; color: #94a3b8; margin-bottom: 14px; line-height: 1.7; }
-  .order-info span { float: right; color: #f8fafc; font-weight: 600; }
-  .modal-btns { display: flex; gap: 10px; }
-  .modal-btns button { flex: 1; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; }
-
-  /* Bottom Nav */
-  .nav { height: 60px; position: fixed; bottom: 0; left: 0; right: 0; background: #161b22; border-top: 1px solid #262c36; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
-  .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 11px; cursor: pointer; gap: 3px; flex: 1; padding: 6px 0; }
-  .nav-item.active { color: #4ade80; font-weight: 700; }
-  .nav-icon { font-size: 17px; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#101318;color:#e2e8f0;padding-bottom:66px;overflow-x:hidden}
+.hd{height:52px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:#161b22;border-bottom:1px solid #262c36;position:sticky;top:0;z-index:20}
+.bdg{background:#163322;color:#4ade80;font-size:10px;font-weight:700;padding:3px 7px;border-radius:10px;margin-left:6px}
+.cls{background:#331818;color:#f87171}
+.wal{background:#1e242d;border:1px solid #303846;padding:5px 10px;border-radius:15px;font-weight:700;font-size:13px;color:#fff}
+.vw{display:none;padding:12px;min-height:calc(100vh - 110px)}.vw.on{display:block}
+.srch{width:100%;background:#161b22;border:1px solid #2d3542;color:#fff;padding:10px 12px;border-radius:9px;font-size:14px;margin-bottom:10px;outline:none}
+.box{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:12px;margin-bottom:9px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.lbl{font-size:10px;color:#94a3b8;text-transform:uppercase;margin-bottom:3px}
+.pos{color:#4ade80}.neg{color:#f87171}
+.btn{border:none;padding:6px 11px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}
+.bb{background:#22c55e;color:#052e16}.bc{background:#262c36;color:#cbd5e1;text-decoration:none;margin-left:5px}.bx{background:#ef4444;color:#fff}
+.grd{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;align-items:flex-end}.mbg.on{display:flex}
+.mdl{background:#161b22;width:100%;border-radius:15px 15px 0 0;padding:16px;border-top:1px solid #303846}
+.qi{width:100%;background:#101318;border:1px solid #303846;color:#fff;padding:10px;border-radius:8px;font-size:16px;margin:7px 0 10px}
+.oi{background:#101318;padding:9px 11px;border-radius:8px;font-size:12px;color:#94a3b8;margin-bottom:12px;line-height:1.8}
+.oi span{float:right;color:#fff;font-weight:700}
+.nav{height:56px;position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #262c36;display:flex;z-index:20}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#64748b;font-size:11px;gap:2px}
+.ni.on{color:#4ade80;font-weight:700}
 </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <div class="header">
-    <div class="brand">
-      <div class="logo-box">📈</div>
-      <span class="brand-name">PaperMock</span>
-      <span class="live-badge" id="mktStatus">LIVE 9:15-3:30</span>
-    </div>
-    <div class="wallet-pill" id="walletBalance">₹10,00,000.00</div>
+<div class="hd">
+  <div style="display:flex;align-items:center">
+    <b style="color:#4ade80;font-size:17px">📈 PaperMock</b>
+    <span class="bdg" id="mkt">LIVE 9:15-3:30</span>
   </div>
+  <div class="wal" id="bal">₹10,00,000.00</div>
+</div>
 
-  <!-- Swipeable Container -->
-  <div class="slider" id="mainSlider" onscroll="onSliderScroll()">
-    
-    <!-- Page 0: Watchlist -->
-    <div class="page" id="page-0">
-      <input type="text" class="search-input" id="searchInput" placeholder="Search companies (Reliance, TCS...)" oninput="renderWatchlist()">
-      <div id="watchlistContainer"></div>
-    </div>
+<div class="vw on" id="v0">
+  <input class="srch" id="sq" placeholder="Search companies (Reliance, TCS...)" oninput="drawW()">
+  <div id="wl"></div>
+</div>
 
-    <!-- Page 1: Positions -->
-    <div class="page" id="page-1">
-      <div class="summary-card">
-        <div>
-          <div class="sum-label">TOTAL NET P&L (AFTER BROKERAGE)</div>
-          <div class="sum-val pos" id="netPnlDisplay">+₹0.00</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="sum-label">Invested</div>
-          <div style="font-size:15px; font-weight:700;" id="investedDisplay">₹0.00</div>
-        </div>
-      </div>
-      <div id="positionsContainer"></div>
-    </div>
-
-    <!-- Page 2: History -->
-    <div class="page" id="page-2">
-      <div id="historyContainer"></div>
-    </div>
-
-    <!-- Page 3: Performance -->
-    <div class="page" id="page-3">
-      <div class="perf-grid">
-        <div class="perf-box">
-          <div class="perf-title">Starting Capital</div>
-          <div class="perf-num">₹10,00,000.00</div>
-        </div>
-        <div class="perf-box">
-          <div class="perf-title">Available Cash</div>
-          <div class="perf-num" id="perfCash">₹10,00,000.00</div>
-        </div>
-        <div class="perf-box">
-          <div class="perf-title">Realised Net P&L</div>
-          <div class="perf-num" id="perfRealised">₹0.00</div>
-        </div>
-        <div class="perf-box">
-          <div class="perf-title">Total Brokerage Paid</div>
-          <div class="perf-num neg" id="perfBrokerage">₹0.00</div>
-        </div>
-        <div class="perf-box">
-          <div class="perf-title">Total Orders</div>
-          <div class="perf-num" id="perfOrders">0</div>
-        </div>
-        <div class="perf-box">
-          <div class="perf-title">Win Rate</div>
-          <div class="perf-num" id="perfWinRate">0%</div>
-        </div>
-      </div>
-    </div>
-
+<div class="vw" id="v1">
+  <div class="box row">
+    <div><div class="lbl">NET P&L (AFTER ₹20 BROK)</div><div style="font-size:19px;font-weight:700" class="pos" id="np">+₹0.00</div></div>
+    <div style="text-align:right"><div class="lbl">Invested</div><b id="iv">₹0.00</b></div>
   </div>
+  <div id="pl"></div>
+</div>
 
-  <!-- Buy Modal -->
-  <div class="modal-bg" id="buyModal">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <strong id="mSym" style="font-size:17px;">RELIANCE</strong>
-          <div id="mPrice" style="font-size:13px; color:#4ade80;">₹0.00</div>
-        </div>
-        <button onclick="closeModal()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">✕</button>
-      </div>
-      <label style="font-size:12px;color:#94a3b8;">Quantity (Shares)</label>
-      <input type="number" id="mQty" class="qty-input" value="1" min="1" oninput="updateOrderCalc()">
-      <div class="order-info">
-        <div>Trade Value: <span id="mVal">₹0.00</span></div>
-        <div>Brokerage Charge (Flat): <span style="color:#f87171;">₹20.00</span></div>
-        <div style="border-top:1px solid #262c36;margin-top:4px;padding-top:4px;">Total Required: <span id="mTotal">₹20.00</span></div>
-      </div>
-      <div class="modal-btns">
-        <button onclick="closeModal()" style="background:#262c36;color:#e2e8f0;">Cancel</button>
-        <button onclick="confirmBuy()" style="background:#22c55e;color:#052e16;">Confirm Buy</button>
-      </div>
+<div class="vw" id="v2"><div id="hl"></div></div>
+
+<div class="vw" id="v3">
+  <div class="grd">
+    <div class="box"><div class="lbl">Starting Capital</div><b>₹10,00,000.00</b></div>
+    <div class="box"><div class="lbl">Available Cash</div><b id="pc">₹10,00,000.00</b></div>
+    <div class="box"><div class="lbl">Realised Net P&L</div><b id="pr">₹0.00</b></div>
+    <div class="box"><div class="lbl">Brokerage Paid</div><b class="neg" id="pb">₹0.00</b></div>
+    <div class="box"><div class="lbl">Total Orders</div><b id="po">0</b></div>
+    <div class="box"><div class="lbl">Win Rate</div><b id="pw">0%</b></div>
+  </div>
+</div>
+
+<div class="mbg" id="mb">
+  <div class="mdl">
+    <div class="row" style="margin-bottom:8px">
+      <div><b id="ms" style="font-size:16px"></b><div id="mp" style="font-size:13px;color:#4ade80"></div></div>
+      <button onclick="cm()" style="background:none;border:none;color:#94a3b8;font-size:20px">✕</button>
+    </div>
+    <div class="lbl">Quantity</div>
+    <input type="number" id="mq" class="qi" value="1" min="1" oninput="um()">
+    <div class="oi">
+      <div>Trade Value:<span id="mv">₹0.00</span></div>
+      <div>Brokerage (Flat):<span class="neg">₹20.00</span></div>
+      <div style="border-top:1px solid #262c36;margin-top:4px;padding-top:4px">Total Required:<span id="mt">₹20.00</span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="cm()" style="flex:1;padding:11px;background:#262c36;color:#fff">Cancel</button>
+      <button class="btn bb" onclick="buy()" style="flex:1;padding:11px">Confirm Buy</button>
     </div>
   </div>
+</div>
 
-  <!-- Bottom Nav -->
-  <div class="nav">
-    <div class="nav-item active" id="nav-0" onclick="goSlide(0)">
-      <span class="nav-icon">📈</span><span>Watchlist</span>
-    </div>
-    <div class="nav-item" id="nav-1" onclick="goSlide(1)">
-      <span class="nav-icon">💼</span><span>Positions</span>
-    </div>
-    <div class="nav-item" id="nav-2" onclick="goSlide(2)">
-      <span class="nav-icon">📜</span><span>History</span>
-    </div>
-    <div class="nav-item" id="nav-3" onclick="goSlide(3)">
-      <span class="nav-icon">🏆</span><span>Performance</span>
-    </div>
-  </div>
+<div class="nav">
+  <div class="ni on" id="n0" onclick="tab(0)"><span>📈</span><span>Watchlist</span></div>
+  <div class="ni" id="n1" onclick="tab(1)"><span>💼</span><span>Positions</span></div>
+  <div class="ni" id="n2" onclick="tab(2)"><span>📜</span><span>History</span></div>
+  <div class="ni" id="n3" onclick="tab(3)"><span>🏆</span><span>Performance</span></div>
+</div>
 
 <script>
-  const INITIAL_CAPITAL = 1000000;
-  const BROKERAGE = 20;
-  const STORE_KEY = 'pm_final_10L_b20';
+const CAP=1000000,BRK=20,K='pm_compact_10L';
+const RAW="RELIANCE|Reliance Ind|1285.4,TCS|Tata Consultancy|4120.5,HDFCBANK|HDFC Bank|1745.2,ICICIBANK|ICICI Bank|1298.8,INFY|Infosys Ltd|1892.1,SBIN|State Bank|824.6,BHARTIARTL|Bharti Airtel|1615,TATASTEEL|Tata Steel|152.4,TATAMOTORS|Tata Motors|785.3,ITC|ITC Ltd|478.9,LT|Larsen & Toubro|3640,AXISBANK|Axis Bank|1154.25,KOTAKBANK|Kotak Bank|1780.6,HINDUNILVR|HUL|2410,BAJFINANCE|Bajaj Finance|6940.5,MARUTI|Maruti Suzuki|11250,SUNPHARMA|Sun Pharma|1812.4,WIPRO|Wipro Ltd|298.75,HCLTECH|HCL Tech|1875.3,ADANIENT|Adani Ent|2460.8,ADANIPORTS|Adani Ports|1245.5,NTPC|NTPC Ltd|368.2,POWERGRID|Power Grid|318.9,ONGC|ONGC Ltd|256.4,COALINDIA|Coal India|412.6,ULTRACEMCO|UltraTech|11420,TITAN|Titan Co|3340.75,ASIANPAINT|Asian Paints|2480.1,M&M|Mahindra|2995,JSWSTEEL|JSW Steel|962.3,ZOMATO|Zomato Ltd|268.5,PAYTM|Paytm|895.4,IRCTC|IRCTC Ltd|815.2,RVNL|RVNL Ltd|442.8,IRFC|IRFC Ltd|148.6,HAL|HAL India|4280,BEL|Bharat Elec|296.4,BHEL|BHEL|238.9,PNB|PNB Bank|104.5,BANKBARODA|Bank of Baroda|246.8,CANBK|Canara Bank|102.3,UNIONBANK|Union Bank|118.7,IDFCFIRSTB|IDFC First|64.8,YESBANK|Yes Bank|20.45,SUZLON|Suzlon Energy|62.3,IDEA|Vodafone Idea|8.15,JIOFIN|Jio Financial|324.6,TRENT|Trent Ltd|6840,DMART|Avenue Supermarts|3790,VBL|Varun Bev|612.4,NESTLEIND|Nestle India|2265,BRITANNIA|Britannia|4920.5,TATAPOWER|Tata Power|418.9,TECHM|Tech Mahindra|1710.4,LTIM|LTIMindtree|5890,DIXON|Dixon Tech|16420,POLYCAB|Polycab|6890,HAVELLS|Havells|1695,SIEMENS|Siemens|7120,ABB|ABB India|7450,DLF|DLF Ltd|834.5,INDIGO|IndiGo|4380,EICHERMOT|Eicher Motors|4890,HEROMOTOCO|Hero MotoCorp|4620,BAJAJ-AUTO|Bajaj Auto|9140,TVSMOTOR|TVS Motor|2485,DRREDDY|Dr Reddy|1265,CIPLA|Cipla Ltd|1490.5,APOLLOHOSP|Apollo Hosp|7140,MAXHEALTH|Max Health|1085,BAJAJFINSV|Bajaj Finserv|1640,BSE|BSE Ltd|5140,CDSL|CDSL India|1785,ANGELONE|Angel One|2940,MCX|MCX India|6320,MAZDOCK|Mazagon Dock|2240,COCHINSHIP|Cochin Ship|1540,NHPC|NHPC Ltd|82.4,SJVN|SJVN Ltd|112.6,IREDA|IREDA Ltd|214.5";
+const ST=RAW.split(',').map(r=>{const a=r.split('|'),p=+a[2];return{s:a[0],n:a[1],p:p,o:p}});
+let cur=0,sel=null,sx=0,d=JSON.parse(localStorage.getItem(K)||'null');
+if(!d||typeof d.b!=='number'){d={b:CAP,p:[],h:[],r:0,bk:0};localStorage.setItem(K,JSON.stringify(d));}
+const sv=()=>localStorage.setItem(K,JSON.stringify(d));
+const fm=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-  const STOCKS = [
-    {s:"RELIANCE",n:"Reliance Industries Ltd",e:"NSE",p:1285.40},{s:"TCS",n:"Tata Consultancy Services",e:"NSE",p:4120.50},
-    {s:"HDFCBANK",n:"HDFC Bank Ltd",e:"NSE",p:1745.20},{s:"ICICIBANK",n:"ICICI Bank Ltd",e:"NSE",p:1298.80},
-    {s:"INFY",n:"Infosys Ltd",e:"NSE",p:1892.10},{s:"SBIN",n:"State Bank of India",e:"NSE",p:824.60},
-    {s:"BHARTIARTL",n:"Bharti Airtel Ltd",e:"NSE",p:1615.00},{s:"TATASTEEL",n:"Tata Steel Ltd",e:"NSE",p:152.40},
-    {s:"TATAMOTORS",n:"Tata Motors Ltd",e:"NSE",p:785.30},{s:"ITC",n:"ITC Ltd",e:"NSE",p:478.90},
-    {s:"LT",n:"Larsen & Toubro Ltd",e:"NSE",p:3640.00},{s:"AXISBANK",n:"Axis Bank Ltd",e:"NSE",p:1154.25},
-    {s:"KOTAKBANK",n:"Kotak Mahindra Bank",e:"NSE",p:1780.60},{s:"HINDUNILVR",n:"Hindustan Unilever Ltd",e:"NSE",p:2410.00},
-    {s:"BAJFINANCE",n:"Bajaj Finance Ltd",e:"NSE",p:6940.50},{s:"MARUTI",n:"Maruti Suzuki India",e:"NSE",p:11250.00},
-    {s:"SUNPHARMA",n:"Sun Pharmaceutical",e:"NSE",p:1812.40},{s:"WIPRO",n:"Wipro Ltd",e:"NSE",p:298.75},
-    {s:"HCLTECH",n:"HCL Technologies Ltd",e:"NSE",p:1875.30},{s:"ADANIENT",n:"Adani Enterprises Ltd",e:"NSE",p:2460.80},
-    {s:"ADANIPORTS",n:"Adani Ports & SEZ",e:"NSE",p:1245.50},{s:"NTPC",n:"NTPC Ltd",e:"NSE",p:368.20},
-    {s:"POWERGRID",n:"Power Grid Corp",e:"NSE",p:318.90},{s:"ONGC",n:"Oil & Natural Gas Corp",e:"NSE",p:256.40},
-    {s:"COALINDIA",n:"Coal India Ltd",e:"NSE",p:412.60},{s:"ULTRACEMCO",n:"UltraTech Cement",e:"NSE",p:11420.00},
-    {s:"TITAN",n:"Titan Company Ltd",e:"NSE",p:3340.75},{s:"ASIANPAINT",n:"Asian Paints Ltd",e:"NSE",p:2480.10},
-    {s:"M&M",n:"Mahindra & Mahindra",e:"NSE",p:2995.00},{s:"JSWSTEEL",n:"JSW Steel Ltd",e:"NSE",p:962.30},
-    {s:"ZOMATO",n:"Zomato Ltd",e:"NSE",p:268.50},{s:"PAYTM",n:"One97 Communications",e:"NSE",p:895.40},
-    {s:"IRCTC",n:"IRCTC Ltd",e:"NSE",p:815.20},{s:"RVNL",n:"Rail Vikas Nigam Ltd",e:"NSE",p:442.80},
-    {s:"IRFC",n:"Indian Railway Finance",e:"NSE",p:148.60},{s:"HAL",n:"Hindustan Aeronautics",e:"NSE",p:4280.00},
-    {s:"BEL",n:"Bharat Electronics Ltd",e:"NSE",p:296.40},{s:"BHEL",n:"Bharat Heavy Electricals",e:"NSE",p:238.90},
-    {s:"PNB",n:"Punjab National Bank",e:"NSE",p:104.50},{s:"BANKBARODA",n:"Bank of Baroda",e:"NSE",p:246.80},
-    {s:"CANBK",n:"Canara Bank",e:"NSE",p:102.30},{s:"UNIONBANK",n:"Union Bank of India",e:"NSE",p:118.70},
-    {s:"IDFCFIRSTB",n:"IDFC First Bank Ltd",e:"NSE",p:64.80},{s:"YESBANK",n:"Yes Bank Ltd",e:"NSE",p:20.45},
-    {s:"SUZLON",n:"Suzlon Energy Ltd",e:"NSE",p:62.30},{s:"IDEA",n:"Vodafone Idea Ltd",e:"NSE",p:8.15},
-    {s:"JIOFIN",n:"Jio Financial Services",e:"NSE",p:324.60},{s:"TRENT",n:"Trent Ltd",e:"NSE",p:6840.00},
-    {s:"DMART",n:"Avenue Supermarts Ltd",e:"NSE",p:3790.00},{s:"VBL",n:"Varun Beverages Ltd",e:"NSE",p:612.40},
-    {s:"NESTLEIND",n:"Nestle India Ltd",e:"NSE",p:2265.00},{s:"BRITANNIA",n:"Britannia Industries",e:"NSE",p:4920.50},
-    {s:"TATAPOWER",n:"Tata Power Company",e:"NSE",p:418.90},{s:"TATACHEM",n:"Tata Chemicals Ltd",e:"NSE",p:1065.20},
-    {s:"TATAELXSI",n:"Tata Elxsi Ltd",e:"NSE",p:6780.00},{s:"TECHM",n:"Tech Mahindra Ltd",e:"NSE",p:1710.40},
-    {s:"LTIM",n:"LTIMindtree Ltd",e:"NSE",p:5890.00},{s:"PERSISTENT",n:"Persistent Systems",e:"NSE",p:5940.00},
-    {s:"COFORGE",n:"Coforge Ltd",e:"NSE",p:8450.00},{s:"DIXON",n:"Dixon Technologies",e:"NSE",p:16420.00},
-    {s:"POLYCAB",n:"Polycab India Ltd",e:"NSE",p:6890.00},{s:"HAVELLS",n:"Havells India Ltd",e:"NSE",p:1695.00},
-    {s:"SIEMENS",n:"Siemens Ltd",e:"NSE",p:7120.00},{s:"ABB",n:"ABB India Ltd",e:"NSE",p:7450.00},
-    {s:"DLF",n:"DLF Ltd",e:"NSE",p:834.50},{s:"LODHA",n:"Macrotech Developers",e:"NSE",p:1320.00},
-    {s:"INDIGO",n:"InterGlobe Aviation",e:"NSE",p:4380.00},{s:"EICHERMOT",n:"Eicher Motors Ltd",e:"NSE",p:4890.00},
-    {s:"HEROMOTOCO",n:"Hero MotoCorp Ltd",e:"NSE",p:4620.00},{s:"BAJAJ-AUTO",n:"Bajaj Auto Ltd",e:"NSE",p:9140.00},
-    {s:"TVSMOTOR",n:"TVS Motor Company",e:"NSE",p:2485.00},{s:"DRREDDY",n:"Dr. Reddy's Labs",e:"NSE",p:1265.00},
-    {s:"CIPLA",n:"Cipla Ltd",e:"NSE",p:1490.50},{s:"DIVISLAB",n:"Divi's Laboratories",e:"NSE",p:5980.00},
-    {s:"APOLLOHOSP",n:"Apollo Hospitals",e:"NSE",p:7140.00},{s:"MAXHEALTH",n:"Max Healthcare",e:"NSE",p:1085.00},
-    {s:"ICICIGI",n:"ICICI Lombard Gen Ins",e:"NSE",p:1920.00},{s:"SBILIFE",n:"SBI Life Insurance",e:"NSE",p:1460.00},
-    {s:"HDFCLIFE",n:"HDFC Life Insurance",e:"NSE",p:645.00},{s:"BAJAJFINSV",n:"Bajaj Finserv Ltd",e:"NSE",p:1640.00},
-    {s:"CHOLAFIN",n:"Cholamandalam Inv",e:"NSE",p:1290.00},{s:"SHRIRAMFIN",n:"Shriram Finance Ltd",e:"NSE",p:2980.00},
-    {s:"BSE",n:"BSE Limited",e:"BSE",p:5140.00},{s:"CDSL",n:"Central Depository Serv",e:"NSE",p:1785.00},
-    {s:"ANGELONE",n:"Angel One Ltd",e:"NSE",p:2940.00},{s:"MCX",n:"Multi Commodity Exch",e:"NSE",p:6320.00}
-  ];
+function tab(i){
+  if(i<0||i>3)return;cur=i;
+  for(let k=0;k<4;k++){document.getElementById('v'+k).classList.toggle('on',k===i);document.getElementById('n'+k).classList.toggle('on',k===i);}
+  run();
+}
+document.addEventListener('touchstart',e=>sx=e.changedTouches[0].screenX,{passive:true});
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-sx;if(Math.abs(dx)>50)tab(dx<0?cur+1:cur-1);},{passive:true});
 
-  STOCKS.forEach(st => { st.open = st.p; });
+function drawW(){
+  const q=document.getElementById('sq').value.trim().toLowerCase();
+  const list=q?ST.filter(x=>x.s.toLowerCase().includes(q)||x.n.toLowerCase().includes(q)):ST.slice(0,12);
+  document.getElementById('wl').innerHTML=list.length?list.map(x=>{
+    const df=x.p-x.o,pc=((df/x.o)*100).toFixed(2),c=df>=0?'pos':'neg',sg=df>=0?'+':'';
+    return `<div class="box row"><div><b>${x.s}</b> <span style="font-size:10px;color:#64748b">NSE</span><div style="font-size:11px;color:#94a3b8;margin:2px 0 7px">${x.n}</div><button class="btn bb" onclick="om('${x.s}')">BUY</button><a class="btn bc" href="https://in.tradingview.com/chart/?symbol=NSE%3A${x.s}" target="_blank">Chart ↗</a></div><div style="text-align:right"><b class="${c}">${fm(x.p)}</b><div style="font-size:11px;margin-top:2px" class="${c}">${sg}${df.toFixed(2)} (${sg}${pc}%)</div></div></div>`;
+  }).join(''):'<div style="text-align:center;color:#64748b;margin-top:40px">No stocks found</div>';
+}
 
-  let state = null;
-  try {
-    state = JSON.parse(localStorage.getItem(STORE_KEY));
-  } catch (e) { state = null; }
+function om(s){sel=ST.find(x=>x.s===s);document.getElementById('ms').textContent=sel.s;document.getElementById('mp').textContent=fm(sel.p);document.getElementById('mq').value=1;um();document.getElementById('mb').classList.add('on');}
+function cm(){document.getElementById('mb').classList.remove('on');}
+function um(){const q=+document.getElementById('mq').value||0,v=q*sel.p;document.getElementById('mv').textContent=fm(v);document.getElementById('mt').textContent=fm(v+BRK);}
 
-  if (!state || typeof state.balance !== 'number' || isNaN(state.balance)) {
-    state = { balance: INITIAL_CAPITAL, positions: [], history: [], realisedPnl: 0, totalBrokerage: 0 };
-    saveState();
-  }
+function buy(){
+  const q=parseInt(document.getElementById('mq').value);
+  if(!q||q<=0)return alert('Enter valid quantity');
+  const v=q*sel.p,tot=v+BRK;
+  if(tot>d.b)return alert('Insufficient balance!');
+  d.b-=tot;d.bk+=BRK;
+  const ex=d.p.find(x=>x.s===sel.s);
+  if(ex){ex.a=((ex.a*ex.q)+v)/(ex.q+q);ex.q+=q;ex.bb+=BRK;}else d.p.push({s:sel.s,q:q,a:sel.p,bb:BRK});
+  d.h.unshift({t:'BUY',s:sel.s,q:q,p:sel.p,bk:BRK,pnl:null,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  sv();cm();tab(1);
+}
 
-  let selectedStock = null;
+function exitP(s){
+  const i=d.p.findIndex(x=>x.s===s);if(i<0)return;
+  const p=d.p[i],st=ST.find(x=>x.s===s),ltp=st?st.p:p.a,net=((ltp-p.a)*p.q)-p.bb-BRK;
+  d.b+=(p.q*ltp)-BRK;d.bk+=BRK;d.r+=net;
+  d.h.unshift({t:'SELL',s:p.s,q:p.q,p:ltp,bk:BRK,pnl:net,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  d.p.splice(i,1);sv();run();
+}
 
-  function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
+function run(){
+  document.getElementById('bal').textContent=fm(d.b);drawW();
+  let inv=0,un=0;
+  document.getElementById('pl').innerHTML=d.p.length?d.p.map(p=>{
+    const st=ST.find(x=>x.s===p.s),ltp=st?st.p:p.a,net=((ltp-p.a)*p.q)-p.bb-BRK;
+    inv+=p.a*p.q;un+=net;const c=net>=0?'pos':'neg',sg=net>=0?'+':'';
+    return `<div class="box"><div class="row"><b>${p.s} <span style="font-size:12px;color:#94a3b8">(${p.q} Qty)</span></b><b class="${c}">${sg}${fm(net)}</b></div><div class="row" style="font-size:12px;color:#94a3b8;margin:5px 0 8px"><span>Avg: ${fm(p.a)} | LTP: ${fm(ltp)}</span><span>Brok: ₹${p.bb+BRK}</span></div><div style="text-align:right"><button class="btn bx" onclick="exitP('${p.s}')">Square Off (-₹20)</button></div></div>`;
+  }).join(''):'<div style="text-align:center;color:#64748b;margin-top:50px">No open positions right now.</div>';
 
-  function fmt(num) {
-    return '₹' + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
+  const tn=d.r+un,ne=document.getElementById('np');ne.textContent=(tn>=0?'+':'')+fm(tn);ne.className=tn>=0?'pos':'neg';
+  document.getElementById('iv').textContent=fm(inv);
+  document.getElementById('hl').innerHTML=d.h.length?d.h.map(h=>`<div class="box"><div class="row"><span><b class="${h.t==='BUY'?'pos':'neg'}">${h.t}</b> <b>${h.s}</b> × ${h.q}</span><span style="font-size:11px;color:#64748b">${h.tm}</span></div><div class="row" style="font-size:12px;color:#94a3b8;margin-top:4px"><span>Price: ${fm(h.p)} | Brok: ₹${h.bk}</span>${h.pnl!==null?`<b class="${h.pnl>=0?'pos':'neg'}">Net: ${h.pnl>=0?'+':''}${fm(h.pnl)}</b>`:'<span>Executed</span>'}</div></div>`).join(''):'<div style="text-align:center;color:#64748b;margin-top:50px">No orders executed yet.</div>';
 
-  function goSlide(idx) {
-    const slider = document.getElementById('mainSlider');
-    slider.scrollTo({ left: idx * window.innerWidth, behavior: 'smooth' });
-    setActiveNav(idx);
-  }
+  document.getElementById('pc').textContent=fm(d.b);
+  const re=document.getElementById('pr');re.textContent=(d.r>=0?'+':'')+fm(d.r);re.className=d.r>=0?'pos':'neg';
+  document.getElementById('pb').textContent=fm(d.bk);document.getElementById('po').textContent=d.h.length;
+  const sl=d.h.filter(x=>x.t==='SELL'),wn=sl.filter(x=>x.pnl>0).length;
+  document.getElementById('pw').textContent=(sl.length?Math.round((wn/sl.length)*100):0)+'%';
+}
 
-  function onSliderScroll() {
-    const slider = document.getElementById('mainSlider');
-    const idx = Math.round(slider.scrollLeft / window.innerWidth);
-    setActiveNav(idx);
-  }
-
-  function setActiveNav(idx) {
-    for (let i = 0; i < 4; i++) {
-      const el = document.getElementById('nav-' + i);
-      if (el) el.classList.toggle('active', i === idx);
-    }
-  }
-
-  function updateMarketBadge() {
-    const now = new Date();
-    const day = now.getDay();
-    const mins = now.getHours() * 60 + now.getMinutes();
-    const open = (day !== 0 && day !== 6) && (mins >= 555 && mins <= 930);
-    const badge = document.getElementById('mktStatus');
-    badge.textContent = open ? 'LIVE 9:15-3:30' : 'CLOSED 9:15-3:30';
-    badge.classList.toggle('market-closed', !open);
-  }
-
-  function renderWatchlist() {
-    const q = document.getElementById('searchInput').value.trim().toLowerCase();
-    const list = q ? STOCKS.filter(st => st.s.toLowerCase().includes(q) || st.n.toLowerCase().includes(q)) : STOCKS.slice(0, 12);
-    const box = document.getElementById('watchlistContainer');
-    if (!list.length) {
-      box.innerHTML = '<div class="empty-msg">No matching stocks found.</div>';
-      return;
-    }
-    box.innerHTML = list.map(st => {
-      const diff = st.p - st.open;
-      const pct = ((diff / st.open) * 100).toFixed(2);
-      const cls = diff >= 0 ? 'pos' : 'neg';
-      const sign = diff >= 0 ? '+' : '';
-      return `
-        <div class="card">
-          <div>
-            <div><span class="sym">${st.s}</span><span class="exch">${st.e}</span></div>
-            <div class="comp-name">${st.n}</div>
-            <div class="btn-row">
-              <button class="btn btn-buy" onclick="openBuyModal('${st.s}')">BUY</button>
-              <a class="btn btn-chart" href="https://in.tradingview.com/chart/?symbol=${st.e}%3A${st.s}" target="_blank">Chart ↗</a>
-            </div>
-          </div>
-          <div class="price-box">
-            <div class="ltp ${cls}">${fmt(st.p)}</div>
-            <div class="chg ${cls}">${sign}${diff.toFixed(2)} (${sign}${pct}%)</div>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function openBuyModal(sym) {
-    selectedStock = STOCKS.find(st => st.s === sym);
-    if (!selectedStock) return;
-    document.getElementById('mSym').textContent = selectedStock.s;
-    document.getElementById('mPrice').textContent = fmt(selectedStock.p);
-    document.getElementById('mQty').value = 1;
-    updateOrderCalc();
-    document.getElementById('buyModal').classList.add('open');
-  }
-
-  function closeModal() {
-    document.getElementById('buyModal').classList.remove('open');
-  }
-
-  function updateOrderCalc() {
-    if (!selectedStock) return;
-    const qty = parseInt(document.getElementById('mQty').value) || 0;
-    const val = qty * selectedStock.p;
-    document.getElementById('mVal').textContent = fmt(val);
-    document.getElementById('mTotal').textContent = fmt(val + BROKERAGE);
-  }
-
-  function confirmBuy() {
-    if (!selectedStock) return;
-    const qty = parseInt(document.getElementById('mQty').value);
-    if (!qty || qty <= 0) { alert('Enter valid quantity'); return; }
-    const val = qty * selectedStock.p;
-    const total = val + BROKERAGE;
-    if (total > state.balance) { alert('Insufficient balance (including ₹20 brokerage)!'); return; }
-
-    state.balance -= total;
-    state.totalBrokerage += BROKERAGE;
-
-    const ex = state.positions.find(p => p.s === selectedStock.s);
-    if (ex) {
-      const tq = ex.qty + qty;
-      ex.avg = ((ex.avg * ex.qty) + val) / tq;
-      ex.qty = tq;
-      ex.buyBrok += BROKERAGE;
-    } else {
-      state.positions.push({ s: selectedStock.s, qty: qty, avg: selectedStock.p, buyBrok: BROKERAGE });
-    }
-
-    state.history.unshift({
-      type: 'BUY', s: selectedStock.s, qty: qty, price: selectedStock.p, brokerage: BROKERAGE, pnl: null,
-      time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
-    });
-
-    saveState();
-    closeModal();
-    renderAll();
-    goSlide(1);
-  }
-
-  function squareOff(sym) {
-    const idx = state.positions.findIndex(p => p.s === sym);
-    if (idx === -1) return;
-    const pos = state.positions[idx];
-    const st = STOCKS.find(item => item.s === sy
+setInterval(()=>{
+  const n=new Date(),m=n.getHours()*60+n.getMinutes(),dy=n.getDay(),op=(dy!==0&&dy!==6)&&(m>=555&&m<=930),b=document.getElementById('mkt');
+  b.textContent=op?'LIVE 9:15-3:30':'CLOSED 9:15-3:30';b.classList.toggle('cls',!op);
+  ST.forEach(x=>x.p=Math.max(1,+(x.p*(1+(Math.random()-.495)*.004)).toFixed(2)));
+  if(sel&&document.getElementById('mb').classList.contains('on')){document.getElementById('mp').textContent=fm(sel.p);um();}
+  run();
+},5000);
+run();
+</script>
+</body>
+</html>
