@@ -106,7 +106,6 @@ body{background:#101318;color:#e2e8f0;padding-bottom:66px;overflow-x:hidden}
 </div>
 
 <script>
-const TD_KEY="f63f3b6b6d6d42baadc3841acfc6b53d";
 const CAP=1000000,BRK=20,K='pm_prem_10L_v1';
 const RAW="RELIANCE|Reliance Ind|1221,TCS|Tata Consultancy|4120,TATASTEEL|Tata Steel|152,ZOMATO|Zomato|268,HDFCBANK|HDFC Bank|1745,SBIN|State Bank|824,ICICIBANK|ICICI Bank|1650,INFY|Infosys Ltd|1892,BHARTIARTL|Bharti Airtel|1615,TATAMOTORS|Tata Motors|785,ITC|ITC Ltd|478,LT|Larsen & Toubro|3640,AXISBANK|Axis Bank|1154,KOTAKBANK|Kotak Bank|1780,HINDUNILVR|HUL|2410,BAJFINANCE|Bajaj Finance|6940,MARUTI|Maruti Suzuki|11250,SUNPHARMA|Sun Pharma|1812,WIPRO|Wipro Ltd|298,HCLTECH|HCL Tech|1875,ADANIENT|Adani Ent|2460,ADANIPORTS|Adani Ports|1245,NTPC|NTPC Ltd|368,POWERGRID|Power Grid|318,ONGC|ONGC Ltd|256,COALINDIA|Coal India|412,ULTRACEMCO|UltraTech|11420,TITAN|Titan Co|3340,ASIANPAINT|Asian Paints|2480,M&M|Mahindra|2995,JSWSTEEL|JSW Steel|962,PAYTM|Paytm|895,IRCTC|IRCTC Ltd|815,RVNL|RVNL Ltd|442,IRFC|IRFC Ltd|148,HAL|HAL India|4280,BEL|Bharat Elec|296,BHEL|BHEL|238,PNB|PNB Bank|104,BANKBARODA|Bank of Baroda|246,CANBK|Canara Bank|102,UNIONBANK|Union Bank|118,IDFCFIRSTB|IDFC First|64,YESBANK|Yes Bank|20,SUZLON|Suzlon Energy|62,IDEA|Vodafone Idea|8,JIOFIN|Jio Financial|324,TRENT|Trent Ltd|6840,DMART|Avenue Supermarts|3790,VBL|Varun Bev|612,NESTLEIND|Nestle India|2265,BRITANNIA|Britannia|4920,TATAPOWER|Tata Power|418,TECHM|Tech Mahindra|1710,LTIM|LTIMindtree|5890,DIXON|Dixon Tech|16420,POLYCAB|Polycab|6890,HAVELLS|Havells|1695,SIEMENS|Siemens|7120,ABB|ABB India|7450,DLF|DLF Ltd|834,INDIGO|IndiGo|4380,EICHERMOT|Eicher Motors|4890,HEROMOTOCO|Hero MotoCorp|4620,BAJAJ-AUTO|Bajaj Auto|9140,TVSMOTOR|TVS Motor|2485,DRREDDY|Dr Reddy|1265,CIPLA|Cipla Ltd|1490,APOLLOHOSP|Apollo Hosp|7140,MAXHEALTH|Max Health|1085,BAJAJFINSV|Bajaj Finserv|1640,BSE|BSE Ltd|5140,CDSL|CDSL India|1785,ANGELONE|Angel One|2940,MCX|MCX India|6320,MAZDOCK|Mazagon Dock|2240,COCHINSHIP|Cochin Ship|1540,NHPC|NHPC Ltd|82,SJVN|SJVN Ltd|112,IREDA|IREDA Ltd|214";
 const ST=RAW.split(',').map(r=>{const a=r.split('|'),p=+a[2];return{s:a[0],n:a[1],p:p,o:p}});
@@ -128,40 +127,50 @@ function getList(){
   const q=document.getElementById('sq').value.trim().toLowerCase();
   return q?ST.filter(x=>x.s.toLowerCase().includes(q)||x.n.toLowerCase().includes(q)):d.w.map(sym=>ST.find(x=>x.s===sym)).filter(Boolean);
 }
-function onSrch(){
-  drawW();
-  clearTimeout(stmr);
-  stmr=setTimeout(syncReal,700);
-}
+function onSrch(){drawW();clearTimeout(stmr);stmr=setTimeout(syncReal,600);}
 function addW(s){if(!d.w.includes(s)){d.w.unshift(s);sv();}document.getElementById('sq').value='';run();syncReal();}
 function remW(s){d.w=d.w.filter(x=>x!==s);sv();run();}
 
+async function fetchOne(st){
+  const gUrl=`https://www.google.com/finance/quote/${encodeURIComponent(st.s)}:NSE`;
+  const yUrl=`https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(st.s+'.NS')}?interval=1d&range=2d`;
+  const proxies=[
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(gUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(gUrl)}`,
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(yUrl)}`
+  ];
+  for(const u of proxies){
+    try{
+      const r=await fetch(u,{cache:'no-store'});
+      if(!r.ok)continue;
+      const txt=await r.text();
+      if(u.includes('google.com/finance')){
+        const m=txt.match(/data-last-price="([0-9.]+)"/);
+        const p=txt.match(/data-previous-close="([0-9.]+)"/);
+        if(m&&+m[1]>0){
+          st.p=+(+m[1]).toFixed(2);
+          st.o=(p&&+p[1]>0)?+(+p[1]).toFixed(2):st.p;
+          return true;
+        }
+      }else{
+        const j=JSON.parse(txt),meta=j?.chart?.result?.[0]?.meta;
+        if(meta&&meta.regularMarketPrice>0){
+          st.p=+meta.regularMarketPrice.toFixed(2);
+          st.o=+(meta.chartPreviousClose||meta.previousClose||st.p).toFixed(2);
+          return true;
+        }
+      }
+    }catch(e){}
+  }
+  return false;
+}
+
 async function syncReal(){
-  if(!TD_KEY||TD_KEY.includes('PASTE')){document.getElementById('syncTxt').textContent='Add API Key';return;}
   document.getElementById('syncTxt').textContent='Syncing...';
   const mp=new Map();
-  [...getList().slice(0,8),...d.p.map(p=>ST.find(x=>x.s===p.s)).filter(Boolean)].forEach(x=>mp.set(x.s,x));
-  const list=[...mp.values()];
-  if(!list.length)return;
-  const syms=list.map(x=>encodeURIComponent(x.s+':NSE')).join(',');
-  try{
-    const r=await fetch(`https://api.twelvedata.com/quote?symbol=${syms}&apikey=${TD_KEY}`,{cache:'no-store'});
-    const j=await r.json();
-    let ok=false;
-    for(const st of list){
-      const item=list.length===1?j:j[st.s+':NSE'];
-      const cl=item&&parseFloat(item.close);
-      if(cl>0){
-        st.p=+cl.toFixed(2);
-        const pc=parseFloat(item.previous_close);
-        st.o=pc>0?+pc.toFixed(2):st.p;
-        ok=true;
-      }
-    }
-    document.getElementById('syncTxt').textContent=ok?'Live':'Limit/Retry';
-  }catch(e){
-    document.getElementById('syncTxt').textContent='Offline';
-  }
+  [...getList().slice(0,10),...d.p.map(p=>ST.find(x=>x.s===p.s)).filter(Boolean)].forEach(x=>mp.set(x.s,x));
+  const res=await Promise.all([...mp.values()].map(fetchOne));
+  document.getElementById('syncTxt').textContent=res.some(Boolean)?'Live':'Retrying...';
   if(sel&&document.getElementById('mb').classList.contains('on')){document.getElementById('mp').textContent=fm(sel.p);um();}
   run();
 }
@@ -237,7 +246,7 @@ function checkMkt(){
 }
 
 checkMkt();run();syncReal();
-setInterval(()=>{checkMkt();syncReal();},60000);
+setInterval(()=>{checkMkt();syncReal();},10000);
 </script>
 </body>
 </html>
